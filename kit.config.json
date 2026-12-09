@@ -1,0 +1,9 @@
+{
+  "githubRepo": "shifteddevlabs/overdrive-lab-agents",
+  "npmPackage": "overdrive-lab-agents",
+  "connectorUrl": "https://mcp.overdrivelab.com/mcp",
+  "serverName": "overdrive-lab",
+  "registryName": "com.overdrivelab/overdrive-lab",
+  "homepage": "https://overdrivelab.com/agents",
+  "version": "1.0.0"
+}

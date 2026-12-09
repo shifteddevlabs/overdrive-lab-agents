@@ -1,0 +1,18 @@
+{
+  "name": "overdrive-lab",
+  "version": "1.0.0",
+  "description": "Write, schedule and publish your brand's social media posts, then see how they did.",
+  "author": {
+    "name": "Overdrive Lab",
+    "url": "https://overdrivelab.com"
+  },
+  "homepage": "https://overdrivelab.com/claude-code",
+  "repository": "https://github.com/shifteddevlabs/overdrive-lab-agents",
+  "license": "MIT",
+  "keywords": [
+    "social-media",
+    "scheduling",
+    "publishing",
+    "marketing"
+  ]
+}

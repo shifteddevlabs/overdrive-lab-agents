@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.overdrivelab/overdrive-lab",
+  "title": "Overdrive Lab",
+  "description": "Write, schedule and publish a brand's social media posts, then read how they did.",
+  "version": "1.0.0",
+  "websiteUrl": "https://overdrivelab.com/agents",
+  "repository": {
+    "url": "https://github.com/shifteddevlabs/overdrive-lab-agents",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.overdrivelab.com/mcp"
+    }
+  ]
+}

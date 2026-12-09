@@ -1,0 +1,8 @@
+{
+  "name": "overdrive-lab",
+  "version": "1.0.0",
+  "description": "Write, schedule and publish your brand's social media posts.",
+  "homepage": "https://overdrivelab.com/grok-build",
+  "repository": "https://github.com/shifteddevlabs/overdrive-lab-agents",
+  "license": "MIT"
+}

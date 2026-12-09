@@ -1,0 +1,14 @@
+{
+  "name": "overdrive-lab",
+  "owner": {
+    "name": "Overdrive Lab"
+  },
+  "plugins": [
+    {
+      "name": "overdrive-lab",
+      "source": "./plugins/overdrive-lab",
+      "description": "Write, schedule and publish your brand's social media posts, then see how they did.",
+      "version": "1.0.0"
+    }
+  ]
+}

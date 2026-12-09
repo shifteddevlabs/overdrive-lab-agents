@@ -1,0 +1,36 @@
+{
+  "name": "overdrive-lab-agents",
+  "version": "1.0.0",
+  "description": "Adds Overdrive Lab to Claude Code, Codex and Cursor: the connector and a short skill. Shows what it will change and asks first.",
+  "bin": {
+    "overdrive-lab-agents": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shifteddevlabs/overdrive-lab-agents.git",
+    "directory": "installer"
+  },
+  "homepage": "https://overdrivelab.com/agents",
+  "keywords": [
+    "mcp",
+    "social-media",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "type": "commonjs"
+}

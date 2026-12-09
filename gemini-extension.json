@@ -1,0 +1,11 @@
+{
+  "name": "overdrive-lab",
+  "version": "1.0.0",
+  "description": "Write, schedule and publish your brand's social media posts.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "overdrive-lab": {
+      "httpUrl": "https://mcp.overdrivelab.com/mcp"
+    }
+  }
+}

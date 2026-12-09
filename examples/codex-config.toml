@@ -1,0 +1,3 @@
+# Add to ~/.codex/config.toml, then run: codex mcp login overdrive-lab
+[mcp_servers.overdrive-lab]
+url = "https://mcp.overdrivelab.com/mcp"

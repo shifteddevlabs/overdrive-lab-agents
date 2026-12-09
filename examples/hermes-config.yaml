@@ -1,0 +1,5 @@
+# Add to ~/.hermes/config.yaml
+mcp_servers:
+  overdrive-lab:
+    url: "https://mcp.overdrivelab.com/mcp"
+    auth: oauth
