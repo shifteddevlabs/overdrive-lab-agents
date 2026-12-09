@@ -9,7 +9,7 @@ const config = require('../src/config.json');
 const KIT = path.resolve(__dirname, '..', '..');
 function files(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules') continue;
+    if (e.name === 'node_modules' || e.name === '.git') continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) files(p, out); else out.push(p);
   }
