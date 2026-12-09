@@ -1,0 +1,30 @@
+# Publish the installer to npm from this repo, with signed provenance.
+#
+# npm trusted publishing: no npm token is stored anywhere. npm trusts this
+# workflow file in this repo (set once with `npm trust github`), and each run
+# gets a short-lived OIDC token. Runs when a GitHub release is published; the
+# release tag must match installer/package.json, e.g. v1.0.1.
+name: publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm new enough for trusted publishing
+        run: npm install -g npm@11.19.1
+      - name: Tag matches the package version
+        run: test "v$(node -p "require(\"./installer/package.json\").version")" = "${GITHUB_REF_NAME}"
+      - name: Tests
+        run: cd installer && node --test test/*.test.js
+      - name: Publish
+        run: cd installer && npm publish --access public
