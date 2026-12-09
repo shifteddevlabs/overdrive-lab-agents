@@ -1,0 +1,17 @@
+{
+  "name": "overdrive-lab",
+  "version": "1.0.0",
+  "description": "Write, schedule and publish your brand's social media posts, then see how they did. Sign in with your Overdrive Lab account on first connect; no API key.",
+  "author": {
+    "name": "Overdrive Lab",
+    "url": "https://overdrivelab.com"
+  },
+  "homepage": "https://overdrivelab.com/grok-build",
+  "repository": "https://github.com/shifteddevlabs/overdrive-lab-agents",
+  "license": "MIT",
+  "keywords": [
+    "overdrive lab",
+    "overdrive lab social posts"
+  ],
+  "logo": "assets/logo.svg"
+}

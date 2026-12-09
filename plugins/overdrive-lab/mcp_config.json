@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "overdrive-lab": {
+      "serverUrl": "https://mcp.overdrivelab.com/mcp"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "overdrive-lab",
+  "displayName": "Overdrive Lab",
+  "version": "1.0.0",
+  "description": "Write, schedule and publish your brand's social media posts from your agent, then see how they did. Sign in with your Overdrive Lab account.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Draft three posts for my brand for next week and show them to me before scheduling.",
+    "What is scheduled for my brand this week?",
+    "How did my brand's posts do last month?"
+  ],
+  "author": {
+    "name": "Overdrive Lab",
+    "url": "https://overdrivelab.com"
+  },
+  "homepage": "https://overdrivelab.com/agents",
+  "repository": "https://github.com/shifteddevlabs/overdrive-lab-agents",
+  "license": "MIT",
+  "keywords": [
+    "overdrive lab",
+    "social media posts"
+  ]
+}

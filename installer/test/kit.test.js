@@ -50,6 +50,29 @@ test('plugin files have the shape Claude Code reads', () => {
   assert.ok(words.length >= 40);
 });
 
+test('Grok Build and Antigravity plugin files match the Claude plugin', () => {
+  const src = path.join(KIT, 'plugins', 'overdrive-lab');
+  const claude = JSON.parse(text(path.join(src, '.claude-plugin', 'plugin.json')));
+  const grok = JSON.parse(text(path.join(src, '.grok-plugin', 'plugin.json')));
+  const ag = JSON.parse(text(path.join(src, '.antigravity-plugin', 'plugin.json')));
+  for (const pj of [grok, ag]) {
+    assert.equal(pj.name, claude.name);
+    assert.equal(pj.version, claude.version);
+    assert.equal(pj.license, 'MIT');
+    assert.equal(pj.repository, claude.repository);
+    assert.ok(fs.existsSync(path.join(src, pj.logo)), `${pj.logo} exists`);
+  }
+  // Antigravity's required Marketplace fields and naming rules.
+  for (const k of ['displayName', 'description', 'logo', 'author', 'suggestedPrompts']) assert.ok(ag[k], k);
+  assert.ok(!/plugin|mcp|antigravity|gemini|claude|cursor/i.test(ag.displayName));
+  assert.ok(ag.suggestedPrompts.length >= 1 && ag.suggestedPrompts.length <= 3);
+  assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(ag.name));
+  const agMcp = JSON.parse(text(path.join(src, 'mcp_config.json')));
+  assert.deepEqual(agMcp.mcpServers[config.serverName], { serverUrl: config.connectorUrl });
+  const logo = text(path.join(src, 'assets', 'logo.svg'));
+  assert.match(logo, /viewBox="0 0 512 512"/);
+});
+
 test('server.json fits the registry schema limits', () => {
   const s = JSON.parse(text(path.join(KIT, 'server.json')));
   assert.equal(s.$schema, 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
