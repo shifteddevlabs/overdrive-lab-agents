@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { PassThrough } = require('node:stream');
-const { main } = require('../src/installer');
+const { main, vscodeUserDir } = require('../src/installer');
 const config = require('../src/config.json');
 
 function tmpHome(dirs = ['.claude', '.codex', '.cursor']) {
@@ -345,4 +345,80 @@ test('codex: a skip found at write time keeps its by-hand lines intact', async (
   assert.equal(fs.readFileSync(f, 'utf8'), late);
   assert.match(text, /^  url = "https:\/\/mcp\.overdrivelab\.com\/mcp"$/m);
   assert.doesNotMatch(text, /\.\. Left untouched|mcp"\. Left untouched/);
+});
+
+test('antigravity gets serverUrl in ~/.gemini/config/mcp_config.json, other servers kept', async () => {
+  const h = tmpHome(['.gemini/antigravity', '.gemini/config']);
+  fs.writeFileSync(path.join(h, '.gemini', 'config', 'mcp_config.json'), '{\n  "mcpServers": {\n    "other": { "serverUrl": "https://o.example/mcp" }\n  }\n}\n');
+  const { code, text } = await run(['--home', h, '--yes']);
+  assert.equal(code, 0);
+  const d = JSON.parse(read(h, '.gemini', 'config', 'mcp_config.json'));
+  assert.deepEqual(Object.keys(d.mcpServers), ['other', 'overdrive-lab']);
+  assert.deepEqual(d.mcpServers['overdrive-lab'], { serverUrl: config.connectorUrl });
+  assert.match(text, /Found: Antigravity/);
+  assert.match(text, /Authenticate on overdrive-lab/);
+  // no skill is written for Antigravity
+  assert.ok(!fs.existsSync(path.join(h, '.agents')));
+  const again = await run(['--home', h, '--yes']);
+  assert.match(again.text, /already in/);
+});
+
+test('--only antigravity creates ~/.gemini/config/mcp_config.json when it is missing', async () => {
+  const h = tmpHome(['.gemini/config']);
+  const { code } = await run(['--home', h, '--yes', '--only', 'antigravity']);
+  assert.equal(code, 0);
+  assert.deepEqual(JSON.parse(read(h, '.gemini', 'config', 'mcp_config.json')).mcpServers['overdrive-lab'], { serverUrl: config.connectorUrl });
+});
+
+test('vscode gets an http entry under "servers" in its user mcp.json', async () => {
+  const h = tmpHome([]);
+  const dir = vscodeUserDir(h);
+  fs.mkdirSync(dir, { recursive: true });
+  const { code, text } = await run(['--home', h, '--yes']);
+  assert.equal(code, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'mcp.json'), 'utf8')), { servers: { 'overdrive-lab': { type: 'http', url: config.connectorUrl } } });
+  assert.match(text, /Found: VS Code/);
+});
+
+test('vscode mcp.json with comments is left byte-identical and skipped', async () => {
+  const h = tmpHome([]);
+  const dir = vscodeUserDir(h);
+  fs.mkdirSync(dir, { recursive: true });
+  const jsonc = '{\n  // my servers\n  "servers": {}\n}\n';
+  fs.writeFileSync(path.join(dir, 'mcp.json'), jsonc);
+  const { code, text } = await run(['--home', h, '--yes']);
+  assert.equal(code, 1);
+  assert.equal(fs.readFileSync(path.join(dir, 'mcp.json'), 'utf8'), jsonc);
+  assert.match(text, /not plain JSON/);
+});
+
+test('vscodeUserDir follows each platform', () => {
+  assert.equal(vscodeUserDir('/h', 'darwin'), path.join('/h', 'Library', 'Application Support', 'Code', 'User'));
+  assert.equal(vscodeUserDir('/h', 'linux'), path.join('/h', '.config', 'Code', 'User'));
+  assert.equal(vscodeUserDir('/h', 'win32'), path.join('/h', 'AppData', 'Roaming', 'Code', 'User'));
+});
+
+test('antigravity: an older install with a plain ~/.gemini/antigravity/mcp_config.json gets the entry there', async () => {
+  const h = tmpHome(['.gemini/antigravity']);
+  const own = path.join(h, '.gemini', 'antigravity', 'mcp_config.json');
+  fs.writeFileSync(own, '{"mcpServers": {}}\n');
+  const { code } = await run(['--home', h, '--yes']);
+  assert.equal(code, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(own, 'utf8')).mcpServers['overdrive-lab'], { serverUrl: config.connectorUrl });
+  assert.ok(!fs.existsSync(path.join(h, '.gemini', 'config', 'mcp_config.json')));
+});
+
+test('antigravity: the linked app path writes the real ~/.gemini/config file and keeps the link', async () => {
+  const h = tmpHome(['.gemini/antigravity', '.gemini/config']);
+  const real = path.join(h, '.gemini', 'config', 'mcp_config.json');
+  fs.writeFileSync(real, '{}\n');
+  const own = path.join(h, '.gemini', 'antigravity', 'mcp_config.json');
+  fs.symlinkSync('../config/mcp_config.json', own);
+  await run(['--home', h, '--yes']);
+  assert.ok(fs.lstatSync(own).isSymbolicLink());
+  assert.deepEqual(JSON.parse(fs.readFileSync(real, 'utf8')).mcpServers['overdrive-lab'], { serverUrl: config.connectorUrl });
+});
+
+test('vscodeUserDir uses %APPDATA% on Windows when given', () => {
+  assert.equal(vscodeUserDir('/h', 'win32', '/roam'), path.join('/roam', 'Code', 'User'));
 });

@@ -16,7 +16,7 @@ It speaks Streamable HTTP and signs in with OAuth: you enter your account's emai
 npx overdrive-lab-agents
 ```
 
-It finds Claude Code, Codex and Cursor on your computer, shows what it will add, asks y/N, and adds the connector and a skill. Then ask your agent: "Connect Overdrive Lab and sign in." Type the code Overdrive Lab emails you. See [installer/](installer/).
+It finds Claude Code, Codex, Cursor, Antigravity and VS Code on your computer, shows what it will add, asks y/N, and adds the connector (and a skill for Claude Code, Codex and Cursor). Then ask your agent: "Connect Overdrive Lab and sign in." Type the code Overdrive Lab emails you. See [installer/](installer/).
 
 ## What an agent can do
 
@@ -33,7 +33,10 @@ It finds Claude Code, Codex and Cursor on your computer, shows what it will add,
 | Claude (web, desktop, phone) | Settings, Connectors, Add custom connector. Name it Overdrive Lab, paste the address above, then Connect and sign in with the emailed code. Your plan or workspace must allow custom connectors; in a team workspace an owner adds it. |
 | Claude Code | `/plugin marketplace add shifteddevlabs/overdrive-lab-agents` then `/plugin install overdrive-lab@overdrive-lab`, or `npx overdrive-lab-agents` |
 | Codex | `npx overdrive-lab-agents`, or [examples/codex-config.toml](examples/codex-config.toml) then `codex mcp login overdrive-lab` |
-| Cursor | `npx overdrive-lab-agents`, or [examples/cursor-mcp.json](examples/cursor-mcp.json) |
+| Cursor | `npx overdrive-lab-agents`, or the Connect to Cursor button on overdrivelab.com's AI apps settings, or [examples/cursor-mcp.json](examples/cursor-mcp.json) |
+| Antigravity (app and IDE) | `npx overdrive-lab-agents`, then Plugins, MCP Servers, Authenticate on overdrive-lab. By hand: add `"overdrive-lab": {"serverUrl": "https://mcp.overdrivelab.com/mcp"}` under `mcpServers` in `~/.gemini/config/mcp_config.json` |
+| VS Code | `npx overdrive-lab-agents`, or the Connect to VS Code button on overdrivelab.com's AI apps settings, then Chat in Agent mode |
+| Grok Bot | Connect apps, Add a custom connector: name Overdrive Lab, server URL https://mcp.overdrivelab.com/mcp, then Connect |
 | Grok | grok.com, Connectors, New Connector, Custom; for Grok Build: `grok mcp add --transport http overdrive-lab https://mcp.overdrivelab.com/mcp` and [skills/grok](skills/grok/overdrive-lab/SKILL.md) |
 | OpenClaw | [examples/openclaw.sh](examples/openclaw.sh) and [skills/openclaw](skills/openclaw/overdrive-lab/SKILL.md) |
 | Hermes | [examples/hermes-config.yaml](examples/hermes-config.yaml) and [skills/hermes](skills/hermes/overdrive-lab/SKILL.md) |

@@ -1,7 +1,7 @@
 {
   "name": "overdrive-lab-agents",
-  "version": "1.0.0",
-  "description": "Adds Overdrive Lab to Claude Code, Codex and Cursor: the connector and a short skill. Shows what it will change and asks first.",
+  "version": "1.1.0",
+  "description": "Adds Overdrive Lab to Claude Code, Codex, Cursor, Antigravity and VS Code. Shows what it will change and asks first.",
   "bin": {
     "overdrive-lab-agents": "bin/cli.js"
   },
@@ -27,7 +27,9 @@
     "social-media",
     "claude-code",
     "codex",
-    "cursor"
+    "cursor",
+    "antigravity",
+    "vscode"
   ],
   "scripts": {
     "test": "node --test test/*.test.js"

@@ -1,6 +1,7 @@
 'use strict';
 // Zero-dependency installer. Adds the Overdrive Lab connector and skill to the
-// coding apps it finds: Claude Code, Codex, Cursor. Never overwrites or reorders
+// apps it finds: Claude Code, Codex, Cursor (connector and skill), Antigravity and
+// VS Code (connector). Never overwrites or reorders
 // other settings, is safe to run twice, and makes no network calls.
 
 const fs = require('node:fs');
@@ -11,8 +12,18 @@ const config = require('./config.json');
 
 const URL_ = config.connectorUrl;
 const NAME = config.serverName;
-const HOSTS = ['claude-code', 'codex', 'cursor'];
-const LABEL = { 'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
+const HOSTS = ['claude-code', 'codex', 'cursor', 'antigravity', 'vscode'];
+const LABEL = { 'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity', vscode: 'VS Code' };
+const APP_LIST = 'Claude Code, Codex, Cursor, Antigravity or VS Code';
+
+// VS Code keeps user-level MCP servers in mcp.json next to settings.json.
+// Default profile of the stable app only (not Insiders, VSCodium or other profiles).
+// appData: Windows' %APPDATA%, used only for the real home folder (not --home).
+function vscodeUserDir(home, platform = process.platform, appData = null) {
+  if (platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'Code', 'User');
+  if (platform === 'win32') return path.join(appData || path.join(home, 'AppData', 'Roaming'), 'Code', 'User');
+  return path.join(home, '.config', 'Code', 'User');
+}
 
 function parseArgs(argv) {
   const o = { yes: false, dryRun: false, home: null, only: [], help: false, version: false };
@@ -37,13 +48,14 @@ function parseArgs(argv) {
 
 const HELP = `npx ${config.npmPackage}
 
-Adds Overdrive Lab (${URL_}) and a short skill to Claude Code, Codex and Cursor.
+Adds Overdrive Lab (${URL_}) to Claude Code, Codex, Cursor, Antigravity and
+VS Code, with a short skill for the first three.
 Shows what it will change, then asks y/N.
 
   --yes, -y        do not ask
   --dry-run        show what would change, write nothing
   --home <dir>     use this folder instead of your home folder
-  --only <app>     claude-code, codex or cursor (repeat for more)
+  --only <app>     claude-code, codex, cursor, antigravity or vscode (repeat for more)
   --help, --version
 `;
 
@@ -182,15 +194,28 @@ function planSkill({ file, host, label }) {
   };
 }
 
-function detect(home) {
+// Antigravity reads ~/.gemini/antigravity/mcp_config.json. On current installs that is a link to
+// ~/.gemini/config/mcp_config.json; older installs keep a plain file there. Write through the app's
+// own path when it exists (writeAtomic follows the link), else the current location.
+function antigravityFile(home) {
+  const own = path.join(home, '.gemini', 'antigravity', 'mcp_config.json');
+  let present = false;
+  try { fs.lstatSync(own); present = true; } catch { /* missing */ }
+  return present ? own : path.join(home, '.gemini', 'config', 'mcp_config.json');
+}
+
+function detect(home, appData = null) {
   return {
     'claude-code': exists(path.join(home, '.claude')) || exists(path.join(home, '.claude.json')),
     codex: exists(path.join(home, '.codex')),
     cursor: exists(path.join(home, '.cursor')),
+    // the Antigravity app and Antigravity IDE both read ~/.gemini/config/mcp_config.json
+    antigravity: exists(path.join(home, '.gemini', 'antigravity')) || exists(path.join(home, '.gemini', 'config', 'mcp_config.json')),
+    vscode: exists(vscodeUserDir(home, process.platform, appData)),
   };
 }
 
-function buildPlan(home, hosts) {
+function buildPlan(home, hosts, appData = null) {
   const plan = [];
   const agentsSkill = path.join(home, '.agents', 'skills', 'overdrive-lab', 'SKILL.md');
   for (const host of hosts) {
@@ -207,6 +232,12 @@ function buildPlan(home, hosts) {
       // Cursor and Codex both read ~/.agents/skills: when Codex is also being set up, write the skill once there.
       const shared = hosts.includes('codex');
       if (!shared) items.push(planSkill({ file: path.join(home, '.cursor', 'skills', 'overdrive-lab', 'SKILL.md'), host, label: 'Cursor' }));
+    } else if (host === 'antigravity') {
+      // Antigravity's documented key for a remote server is serverUrl; it signs in by itself.
+      items.push(planJsonMcp({ file: antigravityFile(home), label: 'Antigravity', containerKey: 'mcpServers', entry: { serverUrl: URL_ } }));
+    } else if (host === 'vscode') {
+      // VS Code's user mcp.json keeps servers under "servers". A file with comments is left untouched with the by-hand line.
+      items.push(planJsonMcp({ file: path.join(vscodeUserDir(home, process.platform, appData), 'mcp.json'), label: 'VS Code', containerKey: 'servers', entry: { type: 'http', url: URL_ } }));
     }
     plan.push({ host, items });
   }
@@ -225,7 +256,10 @@ publish them, and tell you how they did. It asks you before anything goes live.
 
 Next step: restart your agent, then ask it:
   "Connect Overdrive Lab and sign in."
-Type the code Overdrive Lab emails you. In Claude Code, restart it after installing and check with /mcp. You need an Overdrive Lab account first (https://overdrivelab.com).`;
+Type the code Overdrive Lab emails you. In Claude Code, restart it after installing and check with /mcp.
+In Antigravity, open Plugins, then MCP Servers, and choose Authenticate on overdrive-lab.
+In VS Code, open Chat in Agent mode and allow overdrive-lab to start, then sign in.
+You need an Overdrive Lab account first (https://overdrivelab.com).`;
 
 function ask(io, question) {
   return new Promise((resolve) => {
@@ -242,20 +276,21 @@ async function main(argv, io) {
   if (o.version) { out(require('../package.json').version); return 0; }
 
   const home = o.home || os.homedir();
-  const found = detect(home);
+  const appData = o.home ? null : (process.env.APPDATA || null);
+  const found = detect(home, appData);
   let hosts = HOSTS.filter((h) => found[h]);
   if (o.only.length) hosts = HOSTS.filter((h) => o.only.includes(h));
 
   out(`Overdrive Lab: ${URL_}\n`);
   if (hosts.length === 0) {
-    out('No Claude Code, Codex or Cursor folder found in ' + home + '.');
+    out('No ' + APP_LIST + ' settings found in ' + home + '.');
     out('Nothing was changed. Install one of them and run this again, or set it up by hand: https://github.com/' + config.githubRepo + '\n');
     out(CLAUDE_AI_STEPS);
     return 0;
   }
   out('Found: ' + hosts.map((h) => LABEL[h]).join(', ') + (o.dryRun ? '   (dry run: nothing will be written)' : '') + '\n');
 
-  const plan = buildPlan(home, hosts);
+  const plan = buildPlan(home, hosts, appData);
   const todo = [];
   let skippedAny = false;
   for (const { host, items } of plan) {
@@ -301,4 +336,4 @@ async function main(argv, io) {
   return skippedAny || failed ? 1 : 0;
 }
 
-module.exports = { main, parseArgs, buildPlan, detect };
+module.exports = { main, parseArgs, buildPlan, detect, vscodeUserDir };
