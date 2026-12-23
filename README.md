@@ -1,5 +1,7 @@
 # Overdrive Lab for AI agents
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shifteddevlabs-overdrive-lab-agents-8324dc89/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shifteddevlabs-overdrive-lab-agents-8324dc89)
+
 Overdrive Lab manages a brand's social media posts. This repository holds the skills, examples and registry entry that let AI agents and apps use it. The service itself is one remote MCP server:
 
 ```
